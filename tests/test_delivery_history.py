@@ -464,3 +464,17 @@ def test_reconcile_cli_inspects_and_requires_exact_batch_without_sending(weekly_
     executor.history.load()
     assert executor.history.data['covered_until'] == end.isoformat()
     assert executor.history.data['pending'] is None
+
+
+def test_explicit_recovery_start_only_applies_when_history_missing(tmp_path):
+    state = DeliveryHistory(tmp_path, {})
+    recovery = (END - timedelta(days=10)).isoformat()
+    assert state.window_start(END, 7, 2, 90, recovery_start=recovery) == END - timedelta(days=10)
+    state.complete_empty([], (END - timedelta(days=3)).isoformat())
+    assert state.window_start(END, 7, 2, 90, recovery_start=recovery) == END - timedelta(days=5)
+
+
+def test_recovery_start_respects_backfill_limit(tmp_path):
+    state = DeliveryHistory(tmp_path, {})
+    with pytest.raises(RuntimeError, match='max_backfill_days'):
+        state.window_start(END, 7, 2, 90, recovery_start=(END-timedelta(days=91)).isoformat())

@@ -190,6 +190,7 @@ class Executor:
                 self.retrievers['arxiv'].window_start = self.history.window_start(
                     end, int(options.lookback_days), int(options.get('overlap_days', 2)),
                     int(options.get('max_backfill_days', 90)),
+                    recovery_start=os.environ.get('LITERATURE_RECOVERY_START') or self.config.executor.get('recovery_start'),
                 )
                 report['history'] = {'migrated_from': len(self.history.data.get('migrated_from') or [])}
                 if not dry_run:

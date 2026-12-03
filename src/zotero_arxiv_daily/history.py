@@ -181,7 +181,7 @@ class DeliveryHistory:
         self.legacy_pending = [(p, b) for p, b in self.legacy_pending if b['batch_id'] != batch_id]
         return True
 
-    def window_start(self, end, lookback_days, overlap_days, max_backfill_days):
+    def window_start(self, end, lookback_days, overlap_days, max_backfill_days, recovery_start=None):
         self.assert_ready()
         if (lookback_days <= 0 or not 0 <= overlap_days <= HISTORY_RETENTION_DAYS
                 or max_backfill_days < lookback_days):
@@ -196,6 +196,10 @@ class DeliveryHistory:
             start = utc_date(self.data['first_attempt_start'])
             if start > end:
                 raise RuntimeError('Initial attempted coverage is ahead of the current UTC date')
+        elif recovery_start is not None:
+            start = utc_date(recovery_start)
+            if start >= end:
+                raise ValueError("Recovery start must precede coverage end")
         else:
             start = end - timedelta(days=lookback_days)
         if start == end:

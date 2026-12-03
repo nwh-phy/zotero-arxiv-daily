@@ -79,6 +79,7 @@ reranker:
     batch_size: null # The batch size for embedding API requests. Adjust to match your provider's limit. Example: 64
 
 executor:
+  recovery_start: null # Explicit UTC start for recovering missing initial history; existing history takes precedence
   history_enabled: false # Coverage and deduplication for weekly arXiv retrieval
   legacy_history_scopes: null # Earlier include/ignore lists whose histories (named with them) this subscription adopts once
   dry_run: false # Render artifacts without SMTP or advancing delivery coverage
